@@ -456,6 +456,29 @@ z-index: 3000;
   
  
 }
+/* 🐰 WATCH TAB: move bunny + speech up so it doesn't overlap video */
+#watch .bunny-box{
+  top: -10px;          /* move bunny up */
+}
+
+#watch .bunny-box .speech{
+  bottom: 40px;        /* lift speech bubble higher */
+}
+
+/* 🎥 Watch Section Video */
+.watch-video{
+  margin: 160px auto 40px; /* space below bunny */
+  display: flex;
+  justify-content: center;
+}
+
+.watch-video video{
+  width: 100%;
+  max-width: 800px;
+  border-radius: 24px;
+  box-shadow: 0 18px 35px rgba(0,0,0,0.25);
+  background: #000;
+}
 
 
 
@@ -473,9 +496,22 @@ z-index: 3000;
 <div id="watch" class="section active">
   <div class="bunny-box">
     <img src="character.png">
-    <div class="speech">🐰 Welcome! Let’s get ready to learn LONG and ROUND shapes!</div>
+    <div class="speech">
+      🐰 Watch this video to learn about LONG and ROUND shapes!
+    </div>
+  </div>
+
+  <!-- 🎥 Watch Video -->
+  <div class="watch-video">
+    <video
+      src="learn.mp4"
+      controls
+      preload="metadata"
+      playsinline
+    ></video>
   </div>
 </div>
+
 
 <div id="learn" class="section">
   <h1 class="page-title">Learn Shapes with Bunny</h1>
@@ -486,6 +522,7 @@ z-index: 3000;
       🐰 Yay! Let’s find ROUND and LONG shapes together!
     </div>
   </div>
+  
 
   <!-- ✅ ONLY THIS DROPDOWN IS UPDATED -->
   <div class="doubt-box" id="doubtBox">
@@ -914,6 +951,7 @@ document.addEventListener("touchstart", (e) => {
   let currentQ = 0;
   window.lastPlayedAudio = null;
 window.lastAudioFile = null;
+let quizFinished = false;
 
 
   let renderer0 = null;
@@ -953,32 +991,32 @@ function shuffleArray(arr) {
 
 window.audioMap = {
   // Learn cards
-  "🍎 Apple is ROUND because it can roll.": "apple_round.mp3",
-  "🌍 Earth is ROUND like a big ball.": "earth_round.mp3",
-  "🧴 Bottle is LONG and does not roll.": "bottle_long.mp3",
-  "✏️ Pencil is LONG and straight.": "pencil_long.mp3",
-  "⚙️ Wheel is ROUND and rolls fast!": "wheel_round.mp3",
-  "🍽️ Plate is ROUND but flat.": "plate_round.mp3",
+  "🍎 Apple is ROUND because it can roll.": "apple_round1.mp4",
+  "🌍 Earth is ROUND like a big ball.": "earth_round.mp4",
+  "🧴 Bottle is LONG and does not roll.": "bottle_long1.mp3",
+  "✏️ Pencil is LONG and straight.": "pencil_long1.mp4",
+  "⚙️ Wheel is ROUND and rolls fast!": "wheel_round.mp4",
+  "🍽️ Plate is ROUND but flat.": "plate_round.mp4",
 
   // Dropdown
-  "🐰 Tomato is a ROUND shape because it can roll.": "tomato_round.mp3",
-  "🐰 Balloon is a ROUND shape because it is like a ball.": "balloon_round.mp3",
-  "🐰 Beach ball is ROUND and it rolls easily.": "beachball_round.mp3",
-  "🐰 Donut is a ROUND shape with a hole in the middle.": "donut_round.mp3",
-  "🐰 Marble is ROUND and it rolls fast.": "marble_round.mp3",
-  "🐰 Sun is ROUND like a big glowing ball.": "sun_round.mp3",
-  "🐰 Biscuit is a ROUND shape because it is flat and can roll a little.": "biscuit_round.mp3",
+  "🐰 Tomato is a ROUND shape because it can roll.": "tomato_round.mp4",
+  "🐰 Balloon is a ROUND shape because it is like a ball.": "balloon.mp3",
+  "🐰 Beach ball is ROUND and it rolls easily.": "beach_ball_round.mp3",
+  "🐰 Donut is a ROUND shape with a hole in the middle.": "donut_round1.mp3",
+  "🐰 Marble is ROUND and it rolls fast.": "marble_round1.mp3",
+  "🐰 Sun is ROUND like a big glowing ball.": "sun_round1.mp3",
+  "🐰 Biscuit is a ROUND shape because it is flat and can roll a little.": "biscuit_round1.mp3",
 
-  "🐰 Candle is a LONG shape because it is tall and straight.": "candle_long.mp3",
-  "🐰 Straw is a LONG shape and it does not roll.": "straw_long.mp3",
-  "🐰 Ruler is LONG and straight.": "ruler_long.mp3",
-  "🐰 Broom is a LONG shape used for cleaning.": "broom_long.mp3",
-  "🐰 Toothbrush is LONG and easy to hold.": "toothbrush_long.mp3",
+  "🐰 Candle is a LONG shape because it is tall and straight.": "candle_long1.mp3",
+  "🐰 Straw is a LONG shape and it does not roll.": "straw_long2.mp3",
+  "🐰 Ruler is LONG and straight.": "ruler_long1.mp3",
+  "🐰 Broom is a LONG shape used for cleaning.": "broom_long1.mp3",
+  "🐰 Toothbrush is LONG and easy to hold.": "toothbrush_long1.mp3",
 
   // Practice
-  "Yay! It is the right answer 🎉": "answer_correct.mp3",
-  "Oops! The answer is wrong 😢": "answer_wrong.mp3",
-  "🎉 You completed all 10 questions!": "practice_complete.mp3"
+  "Yay! It is the right answer 🎉": "correct_answer1.mp3",
+  "Oops! The answer is wrong 😢": "wrong_answer1.mp3",
+  "🎉 You completed all 10 questions!": "practice_complete1.mp3"
 };
 
 
@@ -1004,29 +1042,42 @@ document.getElementById("totalText").innerText = 10;
 document.getElementById("tryAgainBtn").addEventListener("click", () => {
   score = 0;
   currentQ = 0;
+  quizFinished = false; // 🔓 UNLOCK quiz
+
   shuffleArray(questions);
-  document.getElementById("totalText").innerText = questions.length;
+
   document.getElementById("scoreText").innerText = 0;
   document.getElementById("tryAgainBtn").style.display = "none";
 
-  loadQuestion();
   document.getElementById("practiceSpeech").innerText =
     "Let’s practice again! 😊";
+
+  // re-enable options
+  document.getElementById("option0").style.pointerEvents = "auto";
+  document.getElementById("option1").style.pointerEvents = "auto";
+
+  loadQuestion();
 });
+
 
 
 
 // ===== Sounds =====
 const correctSound = new Audio("correct.mp3"); // sparkle sound
 const wrongSound = new Audio("wrong.mp3");     // buzz sound
-
+const option0 = document.getElementById("option0");
+const option1 = document.getElementById("option1");
 // ===== Load Question Function =====
 function loadQuestion() {
+  
   const questionText = document.getElementById("questionText");
-  const option0 = document.getElementById("option0");
-  const option1 = document.getElementById("option1");
+
   const bunny = document.getElementById("practiceBunnyImg");
   const speech = document.getElementById("practiceSpeech");
+  // ✅ RE-ENABLE CLICKS FOR NEW QUESTION
+document.getElementById("option0").style.pointerEvents = "auto";
+document.getElementById("option1").style.pointerEvents = "auto";
+
   document.getElementById("scoreText").innerText = score;
 
   // CLEAN PREVIOUS QUESTION
@@ -1188,55 +1239,58 @@ if (index === 1) animId1 = requestAnimationFrame(animate);
 // ===== Check Answer Function =====
 
 function checkAnswer(selected) {
-  const bunny = document.getElementById("practiceBunnyImg");
-  const speech = document.getElementById("practiceSpeech");
-  document.getElementById("option0").style.pointerEvents = "none";
+
+// 🚫 Stop if quiz is finished
+if (quizFinished) return;
+
+const bunny = document.getElementById("practiceBunnyImg");
+const speech = document.getElementById("practiceSpeech");
+
+document.getElementById("option0").style.pointerEvents = "none";
 document.getElementById("option1").style.pointerEvents = "none";
-
-
 
 if (selected === window.correctIndex) {
   score++;
   bunny.src = "bunny_happy.png";
   speech.innerText = "Yay! It is the right answer 🎉";
-playAudio("answer_correct.mp3");
-
-  correctSound.play();
+  playAudio("correct_answer1.mp3");
 } else {
+  bunny.src = "bunny_sad.png";
   speech.innerText = "Oops! The answer is wrong 😢";
-playAudio("answer_wrong.mp3");
-
-  wrongSound.play();
+  playAudio("wrong_answer1.mp3");
 }
 
 document.getElementById("scoreText").innerText = score;
 
+setTimeout(() => {
+  currentQ++;
 
-  setTimeout(() => {
-    currentQ++;
-    if (currentQ < 10) {
-  loadQuestion();
-} else {
-  speech.innerText = "🎉 You completed all 10 questions!";
-playAudio("practice_complete.mp3");
+  // ✅ STILL QUESTIONS LEFT
+  if (currentQ < 10) {
+    loadQuestion();
+  } 
+  // 🛑 QUIZ FINISHED
+  else {
+    quizFinished = true; // 🔑 LOCK QUIZ
+    speech.innerText = "🎉 You completed all 10 questions!";
+    playAudio("practice_complete1.mp3");
 
-  bunny.src = "character.png";
-  document.getElementById("tryAgainBtn").style.display = "block";
+    bunny.src = "character.png";
+    document.getElementById("tryAgainBtn").style.display = "block";
+
+    // ❌ disable options permanently
+    document.getElementById("option0").style.pointerEvents = "none";
+    document.getElementById("option1").style.pointerEvents = "none";
+  }
+
+}, 1500);
 }
-
-  }, 1500);
-  document.getElementById("option0").style.pointerEvents = "auto";
-document.getElementById("option1").style.pointerEvents = "auto";
-
-}
-
 
 // ===== Initialize First Question =====
 loadQuestion();
 
 
-const option0 = document.getElementById("option0");
-const option1 = document.getElementById("option1");
+
 
 option0.addEventListener("click", () => checkAnswer(0));
 option1.addEventListener("click", () => checkAnswer(1));
