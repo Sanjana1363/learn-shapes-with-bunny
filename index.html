@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Learn Shapes with Bunny</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.152.2/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.152.2/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+/* ===== ENTIRE CSS UNCHANGED ===== */
+/* 🔵 center mode for dropdown view */
+.grid.center-mode{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+body{
+  margin:0;
+  font-family:'Comic Sans MS', cursive;
+  background: linear-gradient(
+    180deg,
+    #FFF6E5,   /* soft cream */
+    #FFF1D6,   /* warm beige */
+    #FDEEDC    /* pastel peach */
+  );
+}
+
+/* (rest of CSS exactly same as your file) */
+.tabs{
+  background: linear-gradient(
+    90deg,
+    #E8CBAA,   /* light wood */
+    #DDB892
+  
+  );
+  padding:18px;
+   display:flex;
+    justify-content:center;
+     gap:22px;
+}
+ 
+.tab{
+  padding:14px 34px;
+  border-radius:45px;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#FFFDF7;
+  color:#5D4037;
+  border:none;
+} 
+
+/* .tab{
+  background:#FFFDF7;
+  color:#5D4037;
+} */
+.tab.active{
+  background:#FFE082; /* soft yellow chalk highlight */
+}
+
+
+.card.dropdown-card{
+  background: linear-gradient(135deg,#FFFDE7,#FFF9C4);
+  box-shadow:
+    0 20px 40px rgba(0,0,0,0.3),
+    inset 0 0 0 6px rgba(255,255,255,0.9);
+}
+/* ⬆️ move dropdown image slightly upward */
+.grid.center-mode .dropdown-card{
+  margin-top: -120px;   /* adjust: -60px to -120px as you like */
+}
+
+.section{
+  display:none;
+  max-width:1100px;
+  background: #FFFDF7;  /* off-white (like board) */
+  border: 3px solid #E6D3B1;
+  margin:30px auto;
+  padding:30px;
+  border-radius:35px;
+  position:relative;
+}
+.section.active{ display:block; }
+
+.bunny-box{
+  display:flex;
+  align-items:flex-end;
+  gap:18px;
+  position:absolute;
+  top:30px;
+  left:30px;
+  margin-top: 20px;
+  transition: transform 0.8s ease;
+  z-index:2000;
+}
+.bunny-box img{
+  width:180px;
+  animation: bunnyJump 1.4s infinite ease-in-out;
+}
+@keyframes bunnyJump{
+  0%,100%{ transform: translateY(0); }
+  50%{ transform: translateY(-18px); }
+}
+
+.speech{
+  position:absolute;
+  left:160px;        /* keeps it beside bunny */
+  bottom:15px;       /* 🔑 brings text near bunny feet */
+  
+  background:#FFF3CD;   /* soft chalk yellow */
+  color:#5D4037;
+
+
+  padding:16px 22px;
+  border-radius:22px;
+  font-size:18px;
+  white-space:nowrap;
+  pointer-events:none;
+  box-shadow:0 6px 14px rgba(0,0,0,0.25);
+}
+
+
+/* 🌈 COLORFUL DOUBT DROPDOWN */
+.doubt-box{
+  position:absolute;
+  top:30px;
+  right:30px;
+  display:none;
+  z-index:3000;
+  text-align:right;
+  animation: popIn 0.6s ease;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:36px;
+  margin-top:220px;
+}
+/* ✅ TABLET FIX */
+@media (max-width: 1024px){
+  .grid{
+    grid-template-columns: repeat(2, 1fr);
+    gap:28px;
+  }
+}
+
+/* ✅ MOBILE FIX (optional but safe) */
+@media (max-width: 600px){
+  .grid{
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes popIn{
+  0%{ opacity:0; }
+  100%{ opacity:1; }
+}
+
+.doubt-box span{
+  display:inline-block;
+  font-size:18px;
+  font-weight:bold;
+  padding:8px 16px;
+  border-radius:20px;
+  background: linear-gradient(135deg,#f04fff,#9665ff);
+  color:#4E342E;
+  box-shadow:0 6px 12px rgba(0,0,0,0.25);
+  margin-bottom:10px;
+}
+
+/* 🎨 STABLE SELECT (NO MOVEMENT ON HOVER) */
+.doubt-box select{
+  appearance:none;
+  padding:14px 18px;
+  font-size:17px;
+  font-family:'Comic Sans MS', cursive;
+  border-radius:22px;
+  border:none;
+  background: linear-gradient(135deg,#81D4FA,#CE93D8,#F8BBD0);
+  color:#4A148C;
+  font-weight:bold;
+  box-shadow:
+    0 10px 20px rgba(0,0,0,0.25),
+    inset 0 0 0 4px rgba(255,255,255,0.6);
+  cursor:pointer;
+  transition: box-shadow 0.3s ease, filter 0.3s ease;
+}
+
+/* ✅ FIXED HOVER */
+.doubt-box select:hover{
+  box-shadow:
+    0 0 18px rgba(255,255,255,0.9),
+    0 14px 26px rgba(0,0,0,0.35);
+  filter: brightness(1.1);
+}
+/* 🎨 background for dropdown image card */
+/* .card.dropdown-card{
+  background: linear-gradient(135deg,#F3E5F5,#E1BEE7,#CE93D8);
+
+  
+  box-shadow:
+    0 25px 45px rgba(0,0,0,0.35),
+    inset 0 0 0 8px rgba(255,255,255,0.95);
+} */
+
+.card.dropdown-card{
+  background: linear-gradient(
+    135deg,
+    #FFF8E1,
+    #FFECB3
+  );
+}
+
+.doubt-box option{
+  font-size:16px;
+  padding:12px;
+  background:#FFF;
+  color:#4A148C;
+}
+
+/* .card{
+  background: #FFFEF8;
+  box-shadow:
+    0 10px 20px rgba(0,0,0,0.15),
+    inset 0 0 0 4px rgba(255,255,255,0.8);
+}
+ */
+ .card{
+  position: relative;
+  z-index: 2;
+  border-radius: 32px;
+  padding: 18px;
+  text-align: center;
+  background: white;
+  box-shadow:
+    0 18px 35px rgba(0,0,0,0.25),
+    inset 0 0 0 6px rgba(255,255,255,0.9);
+  min-height: 360px;
+}
+
+/* .card{
+  position:relative;
+  z-index:2;
+  border-radius:32px;
+  padding:18px;
+  text-align:center;
+  background:white;
+  box-shadow:
+    0 18px 35px rgba(0,0,0,0.25),
+    inset 0 0 0 6px rgba(255,255,255,0.9);
+           
+  min-height: 360px;
+} */
+.card::before{
+  content:"";
+  position:absolute;
+  inset:8px;
+  border-radius:24px;
+  z-index:-1;
+}
+
+.apple::before{ background:linear-gradient(135deg,#FF9A9E,#FAD0C4); }
+.earth::before{ background:linear-gradient(135deg,#A1C4FD,#C2E9FB); }
+.bottle::before{ background:linear-gradient(135deg,#84FAB0,#8FD3F4); }
+.pencil::before{ background:linear-gradient(135deg,#FFF1A8,#FFE082); }
+.wheel::before{ background:linear-gradient(135deg,#D7D2CC,#EAEAEA); }
+.plate::before{ background:linear-gradient(135deg,#C1FCD3,#D4FCF0); }
+
+.label{
+  display:inline-block;
+  padding:8px 20px;
+  border-radius:22px;
+  background:white;
+  font-size:18px;
+  font-weight:bold;
+  box-shadow:0 6px 12px rgba(0,0,0,0.15);
+  margin-bottom:10px;
+}
+.canvas-box{
+  width: 100%;
+  height: 260px;
+  border-radius: 18px;
+  background: #fff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;   /* 🔑 REQUIRED */
+  z-index: 2;           /* 🔑 BRING CANVAS ABOVE CARD LAYERS */
+  overflow: hidden;     /* 🔑 KEEP MODEL INSIDE */
+}
+
+
+
+/* ================= DROPDOWN OBJECT ENLARGE ================= */
+
+/* When dropdown is active / center mode */
+/* ================= TABLET LAYOUT FIX ================= */
+@media (max-width: 1024px){
+  .grid{
+     /* ✅ 2 per row */
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 180px; /* reduce top gap on tablet */
+  }
+
+  .card{
+    min-height: 320px; /* reduce card height */
+  }
+
+  .canvas-box{
+    height: 240px; /* keep model visible but compact */
+  }
+
+  .bunny-box{
+    transform: scale(0.9); /* bunny slightly smaller */
+  }
+}
+
+/* Tablet fine-tuning */
+/* ================= MOBILE LAYOUT ================= */
+@media (max-width: 600px){
+  .grid{
+    grid-template-columns: 1fr; /* 1 per row */
+    margin-top: 160px;
+  }
+
+  .card{
+    min-height: 300px;
+  }
+
+  .canvas-box{
+    height: 220px;
+  }
+}
+
+.page-title{
+  text-align:center;
+  font-size:42px;
+  font-weight:900;
+  color:#E91E63;
+ 
+  margin-top:40px; 
+}
+/* 🔧 PRACTICE FIX */
+#practice .bunny-box{
+  position: relative;   /* stop overlapping */
+  top: 0;
+  left: 0;
+  margin-bottom: 30px;
+}
+
+.question-box{
+  margin-top: 40px;
+}
+/* Make dropdown card the reference point */
+.card.dropdown-card{
+  position: relative;
+}
+
+
+/* ================= DROPDOWN SPEECH POSITION FIX ================= */
+
+/* When dropdown image is active */
+/* 🐰 Bunny inside dropdown card – bottom left */
+.card.dropdown-card .bunny-box.dropdown-mode{
+  position: absolute;
+
+      /* ➡️ a bit more RIGHT */
+   /* ⬆️ a bit more UP */
+
+transform: translate(-20px, 100px); /* gentle fine-tune */
+z-index: 3000;
+}
+.card.dropdown-card .bunny-box.dropdown-mode .speech{
+  position: absolute;
+  left: 170px;      /* ➡️ right */
+  bottom: 140px;   /* ⬆️ speech above bunny head */
+  
+  max-width: 260px;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+
+/* ================= PRACTICE CARDS ================= */
+
+/* ================= PRACTICE: ALWAYS 2 BOXES IN ONE ROW ================= */
+
+.practice-grid{
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 30px;
+  flex-wrap: nowrap;   /* ✅ FORCE ONE ROW */
+}
+
+.practice-card:nth-child(1)::before{
+  background: linear-gradient(135deg,#FFECB3,#FFE082);
+}
+
+.practice-card:nth-child(2)::before{
+  background: linear-gradient(135deg,#C5CAE9,#BBDEFB);
+}
+
+.practice-card{
+  width: 45%;          /* ✅ 2 cards fit in one row */
+  min-height: 300px;
+  padding: 16px;
+}
+
+
+/* Tablet */
+@media (max-width: 1024px){
+  .practice-card{
+    width: 320px;
+  }
+}
+
+/* Mobile */
+
+/* ================= TABLET: DROPDOWN BUNNY LEFT SHIFT ================= */
+@media (max-width: 1024px){
+
+/* move bunny container left */
+.bunny-box.dropdown-mode{
+  transform: translate(-300px, 320px);
+  
+/* ⬅⬅ MORE LEFT */
+}
+
+/* move speech with bunny */
+.bunny-box.dropdown-mode .speech{
+    left: 110px;     /* speech stays to the right of bunny */
+    bottom: -45px;
+       /* allow wrapping on tablet */
+       width: 230px;
+    white-space: normal;        /* ✅ allow wrapping */
+  max-width: 260px;           /* ✅ keep bubble width */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.4;
+
+  padding: 16px 18px;
+  }
+  
+ 
+}
+
+
+
+</style>
+</head>
+
+<body>
+
+<div class="tabs">
+  <button class="tab active" onclick="openTab('watch',this)">▶ Watch</button>
+  <button class="tab" onclick="openTab('learn',this)">📘 Learn</button>
+  <button class="tab" onclick="openTab('practice',this)">🎮 Practice</button>
+</div>
+
+<div id="watch" class="section active">
+  <div class="bunny-box">
+    <img src="character.png">
+    <div class="speech">🐰 Welcome! Let’s get ready to learn LONG and ROUND shapes!</div>
+  </div>
+</div>
+
+<div id="learn" class="section">
+  <h1 class="page-title">Learn Shapes with Bunny</h1>
+
+  <div class="bunny-box" id="bunny">
+    <img src="character.png">
+    <div class="speech" id="speechBoxLearn">
+      🐰 Yay! Let’s find ROUND and LONG shapes together!
+    </div>
+  </div>
+
+  <!-- ✅ ONLY THIS DROPDOWN IS UPDATED -->
+  <div class="doubt-box" id="doubtBox">
+    <span>🤔 Have doubts? Click 👉 </span>
+    <select>
+      <option>Select a shape</option>
+
+      <option value="a_tomato.glb">🍅 Tomato</option>
+      <option value="balloon.glb">🎈 Balloon</option>
+      <option value="beach_toy_ball.glb">⚽ Beach Ball</option>
+      <option value="candle.glb">🕯️ Candle</option>
+      <option value="cc0_-_drinking_straw.glb">🥤 Straw</option>
+      <option value="cookiebiscuit.glb">🍪 Biscuit</option>
+      <option value="donut.glb">🍩 Donut</option>
+      <option value="gr_diamond_dragonoid_ultra_ball_-_bakugan.glb">🧿 Marble</option>
+    
+      <option value="prop_broom.glb">🧹 Broom</option>
+      <option value="ruler_30_cm.glb">📏 Ruler</option>
+      <option value="sun.glb">☀️ Sun</option>
+      <option value="toothbrush.glb">🪥 Toothbrush</option>
+    </select>
+  </div>
+  <!-- ✅ END OF UPDATE -->
+
+  <div class="grid" id="grid"></div>
+</div>
+<!-- ================= PRACTICE SECTION ================= -->
+<div id="practice" class="section">
+
+  <h1 class="page-title">Practice with Bunny 🐰</h1>
+
+  <div class="bunny-box">
+    <img id="practiceBunnyImg" src="character.png" width="200">
+    <div class="speech" id="practiceSpeech">
+      Let’s practice! Choose the correct answer 😊
+    </div>
+  </div>
+  <!-- ✅ SCORE + TRY AGAIN -->
+<div id="practiceStatus" style="
+text-align:center;
+margin-top:20px;
+font-size:22px;
+font-weight:bold;
+color:#4A148C;
+">
+Score: <span id="scoreText">0</span> / <span id="totalText">0</span>
+</div>
+
+<button id="tryAgainBtn" style="
+display:none;
+margin:25px auto 0;
+padding:14px 30px;
+border-radius:30px;
+font-size:20px;
+font-weight:bold;
+background:linear-gradient(135deg,#81D4FA,#CE93D8);
+border:none;
+cursor:pointer;
+box-shadow:0 10px 20px rgba(0,0,0,0.3);
+">
+🔁 Try Again
+</button>
+
+
+  <div class="question-box">
+    <p id="questionText"></p>
+  
+    <div class="practice-grid">
+      <div class="card practice-card">
+        <div id="option0" class="canvas-box"></div>
+      </div>
+  
+      <div class="card practice-card">
+        <div id="option1" class="canvas-box"></div>
+      </div>
+    </div>
+  </div>
+  
+</div>
+  
+<!-- ================= END PRACTICE ================= -->
+
+
+<script>
+  function openTab(id, btn){
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+
+    /* 🔑 IMPORTANT: render Practice ONLY when visible */
+    if (id === "practice") {
+      setTimeout(() => {
+        if (typeof loadQuestion === "function") {
+          loadQuestion();
+        }
+      }, 200);
+    }
+  }
+
+  const clickSound = new Audio(
+    "https://actions.google.com/sounds/v1/cartoon/pop.ogg"
+  );
+  clickSound.volume = 0.25;
+</script>
+
+
+<script type="module">
+  import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+// 🐰 Bunny explanations for dropdown objects
+const dropdownExplanations = {
+  "a_tomato.glb": "🐰 Tomato is a ROUND shape because it can roll.",
+  "balloon.glb": "🐰 Balloon is a ROUND shape because it is like a ball.",
+  "beach_toy_ball.glb": "🐰 Beach ball is ROUND and it rolls easily.",
+  "donut.glb": "🐰 Donut is a ROUND shape with a hole in the middle.",
+  "gr_diamond_dragonoid_ultra_ball_-_bakugan.glb": "🐰 Marble is ROUND and it rolls fast.",
+  "sun.glb": "🐰 Sun is ROUND like a big glowing ball.",
+  "cookiebiscuit.glb": "🐰 Biscuit is a ROUND shape because it is flat and can roll a little.",
+
+  "candle.glb": "🐰 Candle is a LONG shape because it is tall and straight.",
+  "cc0_-_drinking_straw.glb": "🐰 Straw is a LONG shape and it does not roll.",
+  "ruler_30_cm.glb": "🐰 Ruler is LONG and straight.",
+  "prop_broom.glb": "🐰 Broom is a LONG shape used for cleaning.",
+  "toothbrush.glb": "🐰 Toothbrush is LONG and easy to hold."
+};
+
+const explanations={
+  "🍎 Apple":"🍎 Apple is ROUND because it can roll.",
+  "🌍 Earth":"🌍 Earth is ROUND like a big ball.",
+  "🧴 Bottle":"🧴 Bottle is LONG and does not roll.",
+  "✏️ Pencil":"✏️ Pencil is LONG and straight.",
+  "⚙️ Wheel":"⚙️ Wheel is ROUND and rolls fast!",
+  "🍽️ Plate":"🍽️ Plate is ROUND but flat."
+};
+
+const objects=[
+ {name:"🍎 Apple", file:"apple.glb", cls:"apple"},
+ {name:"🌍 Earth", file:"earth.glb", cls:"earth"},
+ {name:"🧴 Bottle", file:"waterbottleobject.glb", cls:"bottle"},
+ {name:"✏️ Pencil", file:"used_pencil.glb", cls:"pencil"},
+ {name:"⚙️ Wheel", file:"simple_car_wheel.glb", cls:"wheel"},
+ {name:"🍽️ Plate", file:"plate.glb", cls:"plate"}
+];
+
+const grid=document.getElementById("grid");
+const bunny=document.getElementById("bunny");
+const speech=document.getElementById("speechBoxLearn");
+let dropdownTimer = null;
+
+const section=document.getElementById("learn");
+const doubtBox=document.getElementById("doubtBox");
+const doubtLabel = doubtBox.querySelector("span");
+
+const loader=new GLTFLoader();
+
+let bunnyMovedOnce=false;
+function renderInitialCards(){
+
+objects.forEach(obj=>{
+  const card=document.createElement("div");
+  card.className="card "+obj.cls;
+
+  const label=document.createElement("div");
+  label.className="label";
+  label.textContent=obj.name;
+
+  const canvasBox=document.createElement("div");
+  canvasBox.className="canvas-box";
+   
+  card.append(label,canvasBox);
+  grid.appendChild(card);
+ 
+
+  const handleCardTouch = () => {
+    if (window.lastAudioFile) {
+  window.playAudio(window.lastAudioFile);
+}
+
+  clickSound.currentTime = 0;
+  clickSound.play();
+  document.addEventListener("click", () => {
+  clickSound.currentTime = 0;
+  clickSound.play();
+});
+
+  const cardRect = card.getBoundingClientRect();
+  const sectionRect = section.getBoundingClientRect();
+
+  const x = cardRect.left - sectionRect.left - 80;
+  const y = cardRect.bottom - sectionRect.top - 180;
+
+  bunny.style.transform = `translate(${x}px,${y}px)`;
+  const text = explanations[obj.name];
+speech.textContent = text;
+
+window.playAudio(audioMap[text]);
+
+
+  if (!bunnyMovedOnce) {
+    bunnyMovedOnce = true;
+    doubtBox.style.display = "block";
+  }
+};
+
+canvasBox.addEventListener("click", handleCardTouch);
+canvasBox.addEventListener("touchstart", (e) => {
+  e.preventDefault(); // 🔑 prevents double trigger
+  handleCardTouch();
+});
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
+  camera.position.z = 4.5;   // instead of 3
+
+
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  canvasBox.appendChild(renderer.domElement);
+  requestAnimationFrame(() => {
+  renderer.setSize(canvasBox.clientWidth, canvasBox.clientHeight);
+});
+
+
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableZoom=false;
+  controls.enablePan=false;
+  controls.enableDamping=true;
+  controls.autoRotate=true;
+
+  scene.add(new THREE.AmbientLight(0xffffff,0.9));
+  const light=new THREE.DirectionalLight(0xffffff,0.8);
+  light.position.set(2,3,4);
+  scene.add(light);
+
+  new ResizeObserver(e=>{
+    const {width,height}=e[0].contentRect;
+    renderer.setSize(width,height);
+    camera.aspect=width/height;
+    camera.updateProjectionMatrix();
+  }).observe(canvasBox);
+
+  loader.load("models/"+obj.file,gltf=>{
+    const model=gltf.scene;
+    const box=new THREE.Box3().setFromObject(model);
+    const size=new THREE.Vector3();
+    box.getSize(size);
+    const scale = 3.2 / Math.max(size.x,size.y,size.z);
+model.scale.setScalar(scale);
+
+    box.setFromObject(model);
+    const center=new THREE.Vector3();
+    box.getCenter(center);
+    model.position.sub(center);
+    scene.add(model);
+  });
+
+  (function animate(){
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene,camera);
+  })();
+});
+} /* ===== DROPDOWN MODEL LOADER (ADD ONLY) ===== */
+renderInitialCards();
+
+
+const select = doubtBox.querySelector("select");
+
+select.addEventListener("change", (e) => {
+  e.stopPropagation();
+
+  const file = select.value;
+  if (!file) return;
+  doubtBox.style.display = "block";
+
+  const selectedText = select.options[select.selectedIndex].text;
+doubtLabel.textContent = "🧐 Selected: " + selectedText;
+
+  // Clear grid
+  grid.classList.add("center-mode");
+grid.innerHTML = "";
+
+
+  // Create one card
+  const card = document.createElement("div");
+card.className = "card dropdown-card";
+
+  const canvasBox = document.createElement("div");
+  canvasBox.className = "canvas-box";
+  canvasBox.addEventListener("click", () => {
+  if (window.lastAudioFile) {
+    window.playAudio(window.lastAudioFile);
+  }
+});
+
+  card.appendChild(canvasBox);
+  grid.appendChild(card);
+  canvasBox.style.width = "520px";   // 👈 increase width
+canvasBox.style.height = "380px";  // 👈 increase height
+
+ // 🐰 bring bunny down ONLY after image appears
+ setTimeout(() => {
+  bunny.style.transform = "translate(330px, 430px)"
+  bunny.classList.add("dropdown-mode"); // ✅ CSS controls position
+  const text = dropdownExplanations[file];
+speech.textContent = text;
+
+playAudio(audioMap[text]);
+
+}, 400);
+
+
+
+  // Three.js scene (same pipeline)
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45,1,0.1,100);
+  camera.position.z = 5;
+
+  const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true});
+  canvasBox.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera,renderer.domElement);
+  controls.enableZoom=false;
+  controls.enablePan=false;
+  controls.autoRotate=true;
+
+  scene.add(new THREE.AmbientLight(0xffffff,0.9));
+  const light = new THREE.DirectionalLight(0xffffff,0.8);
+  light.position.set(2,3,4);
+  scene.add(light);
+
+  new ResizeObserver(e=>{
+    const {width,height}=e[0].contentRect;
+    renderer.setSize(width,height);
+    camera.aspect=width/height;
+    camera.updateProjectionMatrix();
+  }).observe(canvasBox);
+
+  loader.load("models/"+file, gltf=>{
+    const model=gltf.scene;
+    const box=new THREE.Box3().setFromObject(model);
+    const size=new THREE.Vector3();
+    box.getSize(size);
+    const scale=3/Math.max(size.x,size.y,size.z);
+    model.scale.setScalar(scale);
+    box.setFromObject(model);
+    const center=new THREE.Vector3();
+    box.getCenter(center);
+    model.position.sub(center);
+    scene.add(model);
+  });
+
+  (function animate(){
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene,camera);
+  })();
+  // 🔁 reset timer for every dropdown selection
+if (dropdownTimer) {
+  clearTimeout(dropdownTimer);
+}
+
+dropdownTimer = setTimeout(() => {
+  // 🐰 bunny back to original position
+// 🐰 bunny back to TOP ORIGINAL position
+
+bunny.classList.remove("dropdown-mode");
+  bunny.style.transform = "";
+  speech.textContent = "🐰 Let’s find more shapes!";
+
+  // 🔄 restore grid
+  grid.classList.remove("center-mode");
+  grid.innerHTML = "";
+  renderInitialCards();
+
+  doubtLabel.textContent = "✨👉 🤔 Have doubts? Click here!";
+  doubtBox.style.display = "block";
+
+  // 🔄 restore grid layout
+ 
+
+}, 30000);
+
+
+});
+// 🔁 clear previous timer if user selects again
+
+
+// 🐰 move bunny down to center
+
+//   setTimeout(() => {
+//   // 🐰 bunny goes back
+//   bunny.style.transform = "";
+//   speech.textContent = "🐰 Let’s find more shapes!";
+
+//   // 🔄 restore grid
+//   grid.classList.remove("center-mode");
+//   grid.innerHTML = "";
+
+//   objects.forEach(obj => {
+//     // 🔁 THIS CALLS YOUR EXISTING CARD CREATION LOGIC
+//     // (do NOT rewrite it, just call the same code)
+//     location.reload(); 
+//   });
+
+//   select.value = "";
+// }, 20000);
+
+document.addEventListener("touchstart", (e) => {
+  if (!doubtBox.contains(e.target)) {
+    // just close dropdown visuals, not logic
+    // (safe even if dropdown is already closed)
+    doubtBox.blur?.();
+  }
+});
+
+/* ===== YOUR ENTIRE THREE.JS CODE UNCHANGED ===== */
+</script>
+<script type="module">
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+  import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+  let score = 0;
+  let currentQ = 0;
+  window.lastPlayedAudio = null;
+window.lastAudioFile = null;
+
+
+  let renderer0 = null;
+let renderer1 = null;
+let animId0 = null;
+let animId1 = null;
+let currentAudio = null;
+window.currentAudio = null;
+window.playAudio = function (file) {
+  if (!file) {
+    console.warn("No audio file provided");
+    return;
+  }
+
+  // Stop previous audio
+  if (window.lastPlayedAudio) {
+    window.lastPlayedAudio.pause();
+    window.lastPlayedAudio.currentTime = 0;
+  }
+
+  const audio = new Audio("audio/" + file);
+
+  audio.play().catch(err => {
+    console.error("Audio play failed:", err);
+  });
+
+  window.lastPlayedAudio = audio;
+  window.lastAudioFile = file; // ✅ store for replay
+};
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+window.audioMap = {
+  // Learn cards
+  "🍎 Apple is ROUND because it can roll.": "apple_round.mp3",
+  "🌍 Earth is ROUND like a big ball.": "earth_round.mp3",
+  "🧴 Bottle is LONG and does not roll.": "bottle_long.mp3",
+  "✏️ Pencil is LONG and straight.": "pencil_long.mp3",
+  "⚙️ Wheel is ROUND and rolls fast!": "wheel_round.mp3",
+  "🍽️ Plate is ROUND but flat.": "plate_round.mp3",
+
+  // Dropdown
+  "🐰 Tomato is a ROUND shape because it can roll.": "tomato_round.mp3",
+  "🐰 Balloon is a ROUND shape because it is like a ball.": "balloon_round.mp3",
+  "🐰 Beach ball is ROUND and it rolls easily.": "beachball_round.mp3",
+  "🐰 Donut is a ROUND shape with a hole in the middle.": "donut_round.mp3",
+  "🐰 Marble is ROUND and it rolls fast.": "marble_round.mp3",
+  "🐰 Sun is ROUND like a big glowing ball.": "sun_round.mp3",
+  "🐰 Biscuit is a ROUND shape because it is flat and can roll a little.": "biscuit_round.mp3",
+
+  "🐰 Candle is a LONG shape because it is tall and straight.": "candle_long.mp3",
+  "🐰 Straw is a LONG shape and it does not roll.": "straw_long.mp3",
+  "🐰 Ruler is LONG and straight.": "ruler_long.mp3",
+  "🐰 Broom is a LONG shape used for cleaning.": "broom_long.mp3",
+  "🐰 Toothbrush is LONG and easy to hold.": "toothbrush_long.mp3",
+
+  // Practice
+  "Yay! It is the right answer 🎉": "answer_correct.mp3",
+  "Oops! The answer is wrong 😢": "answer_wrong.mp3",
+  "🎉 You completed all 10 questions!": "practice_complete.mp3"
+};
+
+
+
+const questions = [
+  { q:"Which object is ROUND?", correctFile:"beach_toy_ball.glb", options:["beach_toy_ball.glb","ruler_30_cm.glb"] },
+  { q:"Which object is LONG?",  correctFile:"candle.glb",         options:["candle.glb","donut.glb"] },
+  { q:"Which object is ROUND?", correctFile:"cookiebiscuit.glb",  options:["cookiebiscuit.glb","toothbrush.glb"] },
+  { q:"Which object is LONG?",  correctFile:"ladder_wooden-_9_mb.glb", options:["ladder_wooden-_9_mb.glb","earth.glb"] },
+  { q:"Which object is ROUND?", correctFile:"plate.glb",          options:["plate.glb","prop_broom.glb"] },
+  { q:"Which object is LONG?",  correctFile:"ruler_30_cm.glb",    options:["ruler_30_cm.glb","simple_car_wheel.glb"] },
+  { q:"Which object is ROUND?", correctFile:"balloon.glb",        options:["balloon.glb","used_pencil.glb"] },
+   // ➕ EXTRA 3 QUESTIONS
+   { q:"Which object is ROUND?", correctFile:"donut.glb", options:["donut.glb","candle.glb"] },
+  { q:"Which object is LONG?",  correctFile:"toothbrush.glb", options:["toothbrush.glb","plate.glb"] },
+  { q:"Which object is ROUND?", correctFile:"simple_car_wheel.glb", options:["simple_car_wheel.glb","ruler_30_cm.glb"] }
+
+
+];
+shuffleArray(questions);
+document.getElementById("totalText").innerText = 10;
+
+document.getElementById("tryAgainBtn").addEventListener("click", () => {
+  score = 0;
+  currentQ = 0;
+  shuffleArray(questions);
+  document.getElementById("totalText").innerText = questions.length;
+  document.getElementById("scoreText").innerText = 0;
+  document.getElementById("tryAgainBtn").style.display = "none";
+
+  loadQuestion();
+  document.getElementById("practiceSpeech").innerText =
+    "Let’s practice again! 😊";
+});
+
+
+
+// ===== Sounds =====
+const correctSound = new Audio("correct.mp3"); // sparkle sound
+const wrongSound = new Audio("wrong.mp3");     // buzz sound
+
+// ===== Load Question Function =====
+function loadQuestion() {
+  const questionText = document.getElementById("questionText");
+  const option0 = document.getElementById("option0");
+  const option1 = document.getElementById("option1");
+  const bunny = document.getElementById("practiceBunnyImg");
+  const speech = document.getElementById("practiceSpeech");
+  document.getElementById("scoreText").innerText = score;
+
+  // CLEAN PREVIOUS QUESTION
+  if (renderer0) {
+    cancelAnimationFrame(animId0);
+    try { renderer0.forceContextLoss?.(); } catch(e){}
+    renderer0.dispose();
+    renderer0 = null;
+    option0.innerHTML = "";
+  }
+
+  if (renderer1) {
+    cancelAnimationFrame(animId1);
+    try { renderer1.forceContextLoss?.(); } catch(e){}
+    renderer1.dispose();
+    renderer1 = null;
+    option1.innerHTML = "";
+  }
+
+  // Update question text
+  questionText.innerText = questions[currentQ].q;
+
+  // Render new GLB models
+  const q = questions[currentQ];
+
+// shuffle options
+const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+
+// store which index is correct AFTER shuffle
+window.correctIndex = shuffled.indexOf(q.correctFile);
+
+renderGLBModel(option0, shuffled[0], 0);
+renderGLBModel(option1, shuffled[1], 1);
+
+  // Reset bunny to default
+  bunny.src = "character.png";
+  speech.innerText = "Choose your answer 🤔";
+}
+
+// ===== Render GLB Model Function =====
+function renderGLBModel(container, file, index) {
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45,1,0.1,100);
+  camera.position.z =2;
+
+  
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setClearColor(0xf0f4f8); // light background so models are visible
+  renderer.setPixelRatio(window.devicePixelRatio || 1);
+
+  // ensure the canvas fills the option box
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+
+
+
+if (index === 0) renderer0 = renderer;
+if (index === 1) renderer1 = renderer;
+
+// ✅ ADDED: Set renderer size immediately and clear container
+container.innerHTML = "";
+container.appendChild(renderer.domElement);
+renderer.setSize(container.clientWidth, container.clientHeight);
+
+
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableZoom = false;
+  controls.enablePan = false;
+  controls.autoRotate = true;
+
+  // 🌟 STRONG BASE LIGHT
+const ambient = new THREE.AmbientLight(0xffffff, 1.2);
+scene.add(ambient);
+
+// ☀️ MAIN LIGHT (FRONT)
+const light1 = new THREE.DirectionalLight(0xffffff, 1.2);
+light1.position.set(3, 3, 5);
+scene.add(light1);
+
+// ☀️ SIDE LIGHT (LEFT)
+const light2 = new THREE.DirectionalLight(0xffffff, 0.8);
+light2.position.set(-3, 2, 4);
+scene.add(light2);
+
+// ☀️ BACK LIGHT (AVOID DARK MODELS)
+const light3 = new THREE.DirectionalLight(0xffffff, 0.6);
+light3.position.set(0, -3, -5);
+scene.add(light3);
+
+
+  const loader = new GLTFLoader();
+
+  // ✅ ADDED: Create placeholder AFTER clearing container, store reference
+  const placeholderMat = new THREE.MeshStandardMaterial({ color: 0xdddddd });
+  const placeholder = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), placeholderMat);
+  scene.add(placeholder);
+
+  let modelLoaded = false; // ✅ ADDED: Track if model is loaded
+
+  loader.load(
+    "models/" + file,
+    (gltf) => {
+      // ✅ ADDED: Remove placeholder BEFORE computing bounding box
+      if (placeholder.parent) scene.remove(placeholder);
+      modelLoaded = true;
+
+      const model = gltf.scene;
+      scene.add(model);
+
+      // ✅ MODIFIED: Compute bounding box AFTER placeholder removal and model addition
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const scale =6 / Math.max(size.x, size.y, size.z);
+model.scale.setScalar(scale);
+
+
+      // ✅ MODIFIED: Recalculate bounding box AFTER scaling
+      box.setFromObject(model);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      model.position.sub(center);
+
+      // ✅ MODIFIED: Fit camera using the scaled model's bounding sphere
+      const sphere = new THREE.Sphere();
+      box.getBoundingSphere(sphere);
+      const radius = sphere.radius || 1;
+      camera.position.set(0, 0, radius * 2.5);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+    },
+    undefined,
+    (err) => {
+      console.error('Failed to load model', file, err);
+      container.innerHTML = '<div style="padding:12px;color:#444;font-weight:bold;">Failed to load model:<br>' + file + '</div>';
+    }
+  );
+
+  // Resize canvas if needed
+  new ResizeObserver(entries => {
+    const { width, height } = entries[0].contentRect;
+    renderer.setSize(width, height);
+    camera.aspect = width/height;
+    camera.updateProjectionMatrix();
+  }).observe(container);
+
+  (function animate(){
+    if (index === 0) animId0 = requestAnimationFrame(animate);
+if (index === 1) animId1 = requestAnimationFrame(animate);
+
+
+    controls.update();
+    renderer.render(scene,camera);
+  })();
+}
+
+// ===== Check Answer Function =====
+
+function checkAnswer(selected) {
+  const bunny = document.getElementById("practiceBunnyImg");
+  const speech = document.getElementById("practiceSpeech");
+  document.getElementById("option0").style.pointerEvents = "none";
+document.getElementById("option1").style.pointerEvents = "none";
+
+
+
+if (selected === window.correctIndex) {
+  score++;
+  bunny.src = "bunny_happy.png";
+  speech.innerText = "Yay! It is the right answer 🎉";
+playAudio("answer_correct.mp3");
+
+  correctSound.play();
+} else {
+  speech.innerText = "Oops! The answer is wrong 😢";
+playAudio("answer_wrong.mp3");
+
+  wrongSound.play();
+}
+
+document.getElementById("scoreText").innerText = score;
+
+
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ < 10) {
+  loadQuestion();
+} else {
+  speech.innerText = "🎉 You completed all 10 questions!";
+playAudio("practice_complete.mp3");
+
+  bunny.src = "character.png";
+  document.getElementById("tryAgainBtn").style.display = "block";
+}
+
+  }, 1500);
+  document.getElementById("option0").style.pointerEvents = "auto";
+document.getElementById("option1").style.pointerEvents = "auto";
+
+}
+
+
+// ===== Initialize First Question =====
+loadQuestion();
+
+
+const option0 = document.getElementById("option0");
+const option1 = document.getElementById("option1");
+
+option0.addEventListener("click", () => checkAnswer(0));
+option1.addEventListener("click", () => checkAnswer(1));
+
+
+</script>
+</body>
+</html>
